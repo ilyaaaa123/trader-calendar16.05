@@ -5,613 +5,404 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
     <title>Календарь трейдера — lifeSilya</title>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600&display=swap');
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        :root { --bg: #0A0F1C; --card: rgba(15, 23, 42, 0.85); --accent: #22D3EE; --green: #34D399; --red: #F87171; --purple: #C084FC; --gold: #FBBF24; }
-        body { background: var(--bg); font-family: 'Inter', system-ui, sans-serif; color: #E2E8F0; line-height: 1.5; padding: 16px 12px; min-height: 100vh; }
-        body::before { content: ''; position: fixed; inset: 0; background: radial-gradient(circle at 50% 30%, rgba(34, 211, 238, 0.08) 0%, transparent 50%); z-index: -1; pointer-events: none; }
-        .card { background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(20px); border-radius: 28px; padding: 20px; margin-bottom: 20px; border: 1px solid rgba(148, 163, 184, 0.15); transition: all 0.4s ease; }
-        .header { font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
-        .sub { color: #94A3B8; font-size: 13.5px; margin: 8px 0 20px; display: flex; align-items: center; gap: 8px; }
-        .sub::before { content: ''; display: inline-block; width: 18px; height: 2px; background: #22D3EE; border-radius: 2px; }
+        :root { --bg: #0A0F1C; --card: rgba(15, 23, 42, 0.85); --accent: #22D3EE; --green: #34D399; --red: #F87171; --purple: #C084FC; }
+        body { background: var(--bg); font-family: 'Inter', system-ui, sans-serif; color: #E2E8F0; padding: 16px 12px; min-height: 100vh; }
+        .card { background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(20px); border-radius: 28px; padding: 20px; margin-bottom: 20px; border: 1px solid rgba(148,163,184,0.15); }
+        .header { font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 600; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+        .sub { color: #94A3B8; font-size: 13.5px; margin: 8px 0 20px; }
         .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; text-align: center; }
-        .calendar-day { aspect-ratio: 1 / 1; display: flex; align-items: center; justify-content: center; border-radius: 20px; font-weight: 600; font-size: 15px; cursor: pointer; background: rgba(30, 41, 59, 0.6); border: 1px solid rgba(148, 163, 184, 0.1); transition: all 0.3s ease; }
-        .calendar-day:hover { transform: scale(1.08); background: rgba(51, 65, 85, 0.9); }
+        .calendar-day { aspect-ratio: 1/1; display: flex; align-items: center; justify-content: center; border-radius: 20px; font-weight: 600; cursor: pointer; background: rgba(30,41,59,0.6); transition: all 0.3s ease; }
+        .calendar-day:hover { transform: scale(1.08); }
         .calendar-day.profit-day { background: linear-gradient(135deg, #10B981, #34D399); color: white; }
         .calendar-day.loss-day { background: linear-gradient(135deg, #EF4444, #F87171); color: white; }
         .calendar-day.admin-day { background: linear-gradient(135deg, #8B5CF6, #C084FC); color: white; }
         .calendar-day.selected-day { transform: scale(1.1); box-shadow: 0 0 0 4px #22D3EE !important; }
-        button { font-weight: 600; border: none; border-radius: 9999px; padding: 12px 24px; font-size: 14.5px; cursor: pointer; transition: all 0.3s ease; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
-        button.primary { background: linear-gradient(90deg, #22D3EE, #67E8F9); color: #0F172A; font-weight: 700; }
-        button.secondary { background: rgba(148, 163, 184, 0.15); color: #E2E8F0; }
+        button { font-weight: 600; border: none; border-radius: 9999px; padding: 12px 24px; cursor: pointer; transition: all 0.3s ease; }
+        button.primary { background: linear-gradient(90deg, #22D3EE, #67E8F9); color: #0F172A; }
+        button.secondary { background: rgba(148,163,184,0.15); color: #E2E8F0; }
         button.purple { background: linear-gradient(90deg, #C084FC, #E0ABFF); color: #0F172A; }
         button.danger { background: linear-gradient(90deg, #EF4444, #F87171); color: white; }
-        .stat-card { background: rgba(15, 23, 42, 0.7); border-radius: 24px; padding: 18px 16px; text-align: center; }
+        .stat-card { background: rgba(15,23,42,0.7); border-radius: 24px; padding: 18px 16px; text-align: center; }
         .stat-card .value { font-size: 26px; font-weight: 700; font-family: 'Space Grotesk', sans-serif; }
-        .stat-card .value.profit-positive { color: #34D399; }
-        .stat-card .value.profit-negative { color: #F87171; }
-        .trade-item { background: rgba(15, 23, 42, 0.6); border-radius: 20px; padding: 14px 16px; margin-bottom: 12px; border-left: 5px solid #22D3EE; }
-        .admin-trade { border-left-color: #C084FC; }
+        .trade-item { background: rgba(15,23,42,0.6); border-radius: 20px; padding: 14px 16px; margin-bottom: 12px; border-left: 5px solid #22D3EE; }
         .profit { color: #34D399; font-weight: 600; }
         .loss { color: #F87171; font-weight: 600; }
-        .daily-summary { background: rgba(15, 23, 42, 0.6); border-radius: 20px; padding: 16px; margin-bottom: 16px; text-align: center; }
-        .daily-summary .total-profit { font-size: 28px; font-weight: 700; font-family: 'Space Grotesk', sans-serif; }
-        .daily-summary .total-profit.positive { color: #34D399; }
-        .daily-summary .total-profit.negative { color: #F87171; }
-        .tabs { display: flex; gap: 6px; margin-bottom: 20px; flex-wrap: wrap; padding: 6px; background: rgba(15, 23, 42, 0.6); border-radius: 9999px; }
-        .tab-btn { flex: 1; padding: 12px 18px; border-radius: 9999px; font-weight: 600; background: transparent; color: #94A3B8; cursor: pointer; }
+        .daily-summary { background: rgba(15,23,42,0.6); border-radius: 20px; padding: 16px; margin-bottom: 16px; text-align: center; }
+        .tabs { display: flex; gap: 6px; margin-bottom: 20px; flex-wrap: wrap; background: rgba(15,23,42,0.6); border-radius: 9999px; padding: 6px; }
+        .tab-btn { flex: 1; padding: 12px 18px; border-radius: 9999px; background: transparent; color: #94A3B8; cursor: pointer; }
         .tab-btn.active { background: #1E2937; color: white; }
         .tab-content { display: none; }
         .tab-content.active { display: block; }
         .stats-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; }
         .month-selector { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
-        .month-selector select { flex: 1; background: rgba(15, 23, 42, 0.7); border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 9999px; padding: 12px; color: white; }
-        input, select, textarea { background: rgba(15, 23, 42, 0.7); border: 1.5px solid rgba(148, 163, 184, 0.2); border-radius: 9999px; padding: 14px 18px; color: white; width: 100%; }
-        .pair-list, .users-list { max-height: 400px; overflow-y: auto; border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 20px; background: rgba(15, 23, 42, 0.6); }
-        .pair-item, .user-item { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid rgba(148, 163, 184, 0.1); cursor: pointer; }
-        .pair-item:hover, .user-item:hover { background: rgba(51, 65, 85, 0.6); }
-        .user-actions { display: flex; gap: 8px; }
-        .user-actions button { padding: 6px 12px; font-size: 11px; }
+        select, input, textarea { background: rgba(15,23,42,0.7); border: 1px solid rgba(148,163,184,0.2); border-radius: 9999px; padding: 12px; color: white; width: 100%; }
+        .pair-list { max-height: 300px; overflow-y: auto; border: 1px solid rgba(148,163,184,0.2); border-radius: 20px; }
+        .pair-item { padding: 12px 16px; border-bottom: 1px solid rgba(148,163,184,0.1); cursor: pointer; }
+        .pair-item:hover { background: rgba(51,65,85,0.6); }
         .admin-badge { background: linear-gradient(90deg, #C084FC, #E0ABFF); color: #0F172A; padding: 2px 10px; border-radius: 9999px; font-size: 12px; margin-left: 8px; }
-        .telegram-btn { display: inline-flex; align-items: center; gap: 10px; background: #229ED9; color: white; padding: 12px 28px; border-radius: 9999px; text-decoration: none; font-weight: 600; }
         .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 1000; align-items: center; justify-content: center; }
-        .modal-content { background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(20px); max-width: 480px; width: 92%; border-radius: 28px; padding: 24px; }
-        .debug-console { display: none; position: fixed; bottom: 0; left: 0; right: 0; background: rgba(0, 0, 0, 0.95); color: #00ff00; padding: 10px; font-size: 11px; z-index: 9999; max-height: 250px; overflow-y: auto; font-family: monospace; border-top: 2px solid #22D3EE; }
-        .debug-console.visible { display: block; }
+        .modal-content { background: rgba(15,23,42,0.95); border-radius: 28px; padding: 24px; max-width: 480px; width: 92%; }
         .rating-table { width: 100%; border-collapse: collapse; }
-        .rating-table th, .rating-table td { padding: 14px 12px; text-align: left; border-bottom: 1px solid rgba(148, 163, 184, 0.15); }
-        .rating-table th { color: #94A3B8; font-weight: 600; }
+        .rating-table th, .rating-table td { padding: 12px; text-align: left; border-bottom: 1px solid rgba(148,163,184,0.15); }
         .rank-1 td:first-child { color: #FBBF24; font-weight: 700; }
-        .rank-2 td:first-child { color: #94A3B8; font-weight: 700; }
-        .rank-3 td:first-child { color: #CD7F32; font-weight: 700; }
-        .admin-rating-card { background: linear-gradient(135deg, rgba(192, 132, 252, 0.2), rgba(192, 132, 252, 0.05)); border-radius: 20px; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; margin-bottom: 24px; }
-        .user-select { margin-bottom: 16px; }
-        .user-trades-list { max-height: 500px; overflow-y: auto; }
-        @media (max-width: 640px) { .stats-row { grid-template-columns: 1fr; } .admin-rating-card { flex-direction: column; text-align: center; } }
+        .admin-rating-card { background: linear-gradient(135deg, rgba(192,132,252,0.2), rgba(192,132,252,0.05)); border-radius: 20px; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; margin-bottom: 24px; }
+        @media (max-width: 640px) { .stats-row { grid-template-columns: 1fr; } }
     </style>
 </head>
 <body>
-    <div class="container" style="max-width: 920px; margin: 0 auto; position: relative; z-index: 2;">
-        <div class="card">
-            <div class="header">
-                <div><span style="font-size:32px;">📅</span> Календарь трейдера <span id="adminBadge" style="display:none;" class="admin-badge">👑 АДМИН</span></div>
-                <button id="themeToggle" style="background:none; border:none; font-size:26px; cursor:pointer;">🌙</button>
+<div class="container" style="max-width: 920px; margin: 0 auto;">
+    <div class="card">
+        <div class="header">
+            <div>📅 Календарь трейдера <span id="adminBadge" class="admin-badge" style="display:none;">👑 АДМИН</span></div>
+            <button id="themeToggle" style="background:none; font-size:26px;">🌙</button>
+        </div>
+        <div class="sub">lifeSilya • Рейтинг всех трейдеров</div>
+        
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="calendar">📅 Календарь</button>
+            <button class="tab-btn" data-tab="rating">🏆 Рейтинг</button>
+            <button class="tab-btn" data-tab="admin" id="adminTabBtn" style="display:none;">👑 Админ-панель</button>
+        </div>
+        
+        <div id="tab-calendar" class="tab-content active">
+            <div class="month-selector">
+                <select id="monthSelect"></select>
+                <select id="yearSelect"></select>
+                <button id="refreshCalendarBtn" class="primary">Показать</button>
             </div>
-            <div class="sub">lifeSilya • 29 валютных пар</div>
-            
-            <div class="tabs">
-                <button class="tab-btn active" data-tab="calendar">📅 Календарь</button>
-                <button class="tab-btn" data-tab="rating">🏆 Рейтинг</button>
-                <button class="tab-btn" data-tab="admin" id="adminTabBtn" style="display:none;">👑 Админ-панель</button>
-                <button class="tab-btn" data-tab="settings">⚙️ Настройки</button>
-            </div>
-            
-            <!-- Календарь -->
-            <div id="tab-calendar" class="tab-content active">
-                <div class="month-selector">
-                    <select id="monthSelect"></select>
-                    <select id="yearSelect"></select>
-                    <button id="refreshCalendarBtn" class="primary">Показать</button>
-                </div>
-                <div id="calendarContainer"></div>
-                <div class="stats-row">
-                    <div class="stat-card"><div class="label" style="font-size:13px;">👑 Сделки Ильи</div><div class="value" id="publicMonthProfit">0 ₽</div></div>
-                    <div class="stat-card"><div class="label" style="font-size:13px;">📋 Моя прибыль</div><div class="value" id="privateMonthProfit">0 ₽</div></div>
-                </div>
-            </div>
-            
-            <!-- Рейтинг -->
-            <div id="tab-rating" class="tab-content">
-                <div class="admin-rating-card">
-                    <div><span style="font-size:36px;">👑</span> Илья (lifeSilya)</div>
-                    <div style="font-size:28px; font-weight:700; color:#34D399;" id="adminMonthlyProfit">0 ₽</div>
-                </div>
-                <div id="ratingContainer">Загрузка...</div>
-            </div>
-            
-            <!-- Админ-панель (просмотр сделок пользователей) -->
-            <div id="tab-admin" class="tab-content">
-                <div class="sub">👑 Просмотр сделок пользователей</div>
-                <select id="adminUserSelect" class="user-select"></select>
-                <div id="adminUserStats" style="margin: 16px 0; padding: 16px; background: rgba(15,23,42,0.5); border-radius: 20px;"></div>
-                <div id="adminUserTrades" class="user-trades-list"></div>
-                <button id="refreshAdminTradesBtn" class="secondary" style="margin-top:16px;">🔄 Обновить</button>
-            </div>
-            
-            <!-- Настройки -->
-            <div id="tab-settings" class="tab-content">
-                <div class="sub">Настройки</div>
-                <div style="padding:16px; background:rgba(15,23,42,0.5); border-radius:20px;">
-                    <span>ℹ️ Версия 3.0.0 (с облачным рейтингом)</span>
-                </div>
+            <div id="calendarContainer"></div>
+            <div class="stats-row">
+                <div class="stat-card"><div class="label">👑 Сделки Ильи</div><div class="value" id="publicMonthProfit">0 ₽</div></div>
+                <div class="stat-card"><div class="label">📋 Моя прибыль</div><div class="value" id="privateMonthProfit">0 ₽</div></div>
             </div>
         </div>
-        <div id="tradesPanel" class="card"></div>
-        <div style="text-align: center; margin-top: 24px;">
-            <a href="https://t.me/lifeSilya" target="_blank" class="telegram-btn">📱 Telegram-канал</a>
+        
+        <div id="tab-rating" class="tab-content">
+            <div class="admin-rating-card">
+                <div>👑 Илья (lifeSilya)</div>
+                <div style="font-size:28px; font-weight:700; color:#34D399;" id="adminMonthlyProfit">0 ₽</div>
+            </div>
+            <div id="ratingContainer">Загрузка...</div>
+        </div>
+        
+        <div id="tab-admin" class="tab-content">
+            <div class="sub">👑 Просмотр сделок пользователей</div>
+            <select id="adminUserSelect" style="margin-bottom:16px;"></select>
+            <div id="adminUserStats" style="margin-bottom:16px;"></div>
+            <div id="adminUserTrades"></div>
+            <button id="refreshAdminBtn" class="secondary">🔄 Обновить</button>
         </div>
     </div>
+    <div id="tradesPanel" class="card"></div>
+</div>
 
-    <div id="addTradeModal" class="modal"><div class="modal-content" id="addTradeForm"></div></div>
-    <div class="debug-console" id="debugConsole"><div id="debugContent"></div><button id="clearDebugBtn" style="background:#333; padding:4px 10px;">Очистить</button></div>
+<div id="addTradeModal" class="modal"><div class="modal-content" id="addTradeForm"></div></div>
 
-    <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <script>
-        // ==================== КОНФИГУРАЦИЯ ====================
-        const ADMIN_IDS = [8326017499];
-        
-        // СТАРЫЙ проект (admin_trades)
-        const MOCKAPI_URL = 'https://69d7b5f49c5ebb0918c83e72.mockapi.io/admin_trades';
-        const USERS_API_URL = 'https://69d7b5f49c5ebb0918c83e72.mockapi.io/telegram_users';
-        
-        // НОВЫЙ проект (все сделки пользователей)
-        const ALL_TRADES_URL = 'https://6a0807b4fa9b27c848fa8b0d.mockapi.io/all_trades';
-        
-        let adminTrades = [];
-        let guestTrades = [];
-        let isAdmin = false;
-        let currentUserId = null;
-        let currentUserData = null;
-        let selectedDateForAdd = null;
-        let selectedDayElement = null;
-        let selectedPair = null;
-        
-        let currentYear = new Date().getFullYear();
-        let currentMonth = new Date().getMonth();
-        const currentMonthStr = `${currentYear}-${String(currentMonth+1).padStart(2,'0')}`;
-        
-        const CURRENCY_PAIRS = ["EUR/USD", "GBP/USD", "USD/JPY", "USD/CHF", "AUD/USD", "USD/CAD", "EUR/GBP", "GBP/JPY", "AUD/JPY", "EUR/CHF", "NZD/USD", "EUR/JPY", "AUD/NZD", "CHF/JPY", "AUD/CHF", "GBP/AUD", "GBP/CAD", "OTC"];
-        
-        // ==================== ОТЛАДКА ====================
-        function debugLog(msg) { console.log(msg); const content = document.getElementById('debugContent'); if(content) content.innerHTML += `<div>[${new Date().toLocaleTimeString()}] ${msg}</div>`; }
-        
-        // ==================== TELEGRAM ====================
-        const tg = window.Telegram?.WebApp;
-        if(tg) {
-            tg.expand();
-            tg.ready();
-            const user = tg.initDataUnsafe?.user;
-            if(user && user.id) {
-                currentUserId = String(user.id);
-                currentUserData = user;
-                debugLog(`✅ Пользователь: ${user.first_name} (${currentUserId})`);
-                if(ADMIN_IDS.includes(Number(user.id))) {
-                    isAdmin = true;
-                    document.getElementById('adminBadge').style.display = 'inline-block';
-                    document.getElementById('adminTabBtn').style.display = 'inline-block';
-                    debugLog('👑 Админ-режим активирован');
-                }
-                registerUser();
-            }
+<script>
+// ==================== КОНФИГУРАЦИЯ ====================
+const ADMIN_IDS = [8326017499];
+const MOCKAPI_URL = 'https://69d7b5f49c5ebb0918c83e72.mockapi.io/admin_trades';
+const USERS_API_URL = 'https://69d7b5f49c5ebb0918c83e72.mockapi.io/telegram_users';
+const ALL_TRADES_URL = 'https://6a0807b4fa9b27c848fa8b0d.mockapi.io/all_trades';
+
+let adminTrades = [];
+let guestTrades = [];
+let isAdmin = false;
+let currentUserId = null;
+let currentUserData = null;
+let selectedDateForAdd = null;
+let selectedPair = null;
+let currentYear = new Date().getFullYear();
+let currentMonth = new Date().getMonth();
+const currentMonthStr = `${currentYear}-${String(currentMonth+1).padStart(2,'0')}`;
+const CURRENCY_PAIRS = ["EUR/USD","GBP/USD","USD/JPY","USD/CHF","AUD/USD","USD/CAD","EUR/GBP","GBP/JPY","AUD/JPY","EUR/CHF","NZD/USD","EUR/JPY","AUD/NZD","CHF/JPY","AUD/CHF","GBP/AUD","GBP/CAD","OTC"];
+
+// Telegram
+const tg = window.Telegram?.WebApp;
+if(tg) {
+    tg.expand();
+    tg.ready();
+    const user = tg.initDataUnsafe?.user;
+    if(user && user.id) {
+        currentUserId = String(user.id);
+        currentUserData = user;
+        console.log('User:', currentUserId);
+        if(ADMIN_IDS.includes(Number(user.id))) {
+            isAdmin = true;
+            document.getElementById('adminBadge').style.display = 'inline-block';
+            document.getElementById('adminTabBtn').style.display = 'inline-block';
         }
-        
-        async function registerUser() {
-            if(!currentUserId) return;
-            try {
-                const check = await fetch(`${USERS_API_URL}?chatId=${currentUserId}`);
-                const existing = await check.json();
-                if(existing.length === 0) {
-                    await fetch(USERS_API_URL, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            chatId: currentUserId,
-                            username: currentUserData?.first_name || 'Аноним',
-                            first_name: currentUserData?.first_name || '',
-                            tg_username: currentUserData?.username || null,
-                            firstVisit: new Date().toISOString()
-                        })
-                    });
-                    debugLog('✅ Пользователь зарегистрирован');
-                }
-            } catch(e) { debugLog('❌ Ошибка регистрации: ' + e.message); }
-        }
-        
-        // ==================== СОХРАНЕНИЕ СДЕЛОК В ОБЛАКО ====================
-        async function saveTradeToCloud(trade, isUserTrade = true) {
-            if (!isUserTrade) return; // админские сделки сохраняем отдельно
-            
-            try {
-                const cloudTrade = {
-                    userId: currentUserId || 'anonymous',
-                    username: currentUserData?.first_name || currentUserData?.username || 'Аноним',
-                    date: trade.date,
-                    time: trade.time,
-                    instrument: trade.instrument,
-                    direction: trade.direction,
-                    amount: trade.amount,
-                    profit: trade.profit,
-                    comment: trade.comment || '',
-                    isLoss: trade.isLoss || false,
-                    createdAt: new Date().toISOString()
-                };
-                
-                const response = await fetch(ALL_TRADES_URL, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(cloudTrade)
-                });
-                
-                if(response.ok) debugLog('✅ Сделка сохранена в облако');
-                else debugLog('⚠️ Ошибка сохранения в облако');
-            } catch(e) { debugLog('❌ Cloud error: ' + e.message); }
-        }
-        
-        // ==================== ЗАГРУЗКА ВСЕХ СДЕЛОК ДЛЯ РЕЙТИНГА ====================
-        async function loadAllTrades() {
-            try {
-                const response = await fetch(ALL_TRADES_URL);
-                if(!response.ok) return [];
-                return await response.json();
-            } catch(e) { return []; }
-        }
-        
-        // ==================== РЕЙТИНГ ====================
-        async function updateRating() {
-            const monthStr = currentMonthStr;
-            const allTrades = await loadAllTrades();
-            
-            // Прибыль админа (из adminTrades)
-            const adminProfit = adminTrades.filter(t => t.date && t.date.startsWith(monthStr)).reduce((s, t) => s + (t.profit || 0), 0);
-            document.getElementById('adminMonthlyProfit').innerHTML = `${adminProfit >= 0 ? '+' : ''}${adminProfit.toFixed(2)} ₽`;
-            
-            // Группируем по пользователям
-            const userProfit = new Map();
-            for (const trade of allTrades) {
-                if (!trade.date || !trade.date.startsWith(monthStr)) continue;
-                if (ADMIN_IDS.includes(Number(trade.userId))) continue;
-                
-                const userId = trade.userId;
-                const profit = trade.profit || 0;
-                if (!userProfit.has(userId)) {
-                    userProfit.set(userId, { profit: 0, username: trade.username || userId.slice(-6) });
-                }
-                userProfit.get(userId).profit += profit;
-            }
-            
-            const sorted = Array.from(userProfit.entries())
-                .map(([id, data]) => ({ id, username: data.username, profit: data.profit }))
-                .sort((a, b) => b.profit - a.profit)
-                .slice(0, 10);
-            
-            const container = document.getElementById('ratingContainer');
-            if (sorted.length === 0) {
-                container.innerHTML = '<div style="text-align:center; padding:40px;">📭 Пока нет участников</div>';
-                return;
-            }
-            
-            let html = `<table class="rating-table"><thead><tr><th>#</th><th>Участник</th><th>Прибыль за месяц</th></tr></thead><tbody>`;
-            sorted.forEach((user, idx) => {
-                const rankClass = idx === 0 ? 'rank-1' : (idx === 1 ? 'rank-2' : (idx === 2 ? 'rank-3' : ''));
-                html += `<tr class="${rankClass}">
-                    <td>${idx + 1}</td>
-                    <td>👤 ${user.username}</td>
-                    <td style="color:${user.profit >= 0 ? '#34D399' : '#F87171'}">${user.profit >= 0 ? '+' : ''}${user.profit.toFixed(2)} ₽</td>
-                </tr>`;
-            });
-            html += `</tbody></table>`;
-            container.innerHTML = html;
-        }
-        
-        // ==================== АДМИН-ПАНЕЛЬ (просмотр сделок пользователей) ====================
-        async function loadAdminPanel() {
-            if (!isAdmin) return;
-            
-            const allTrades = await loadAllTrades();
-            const usersMap = new Map();
-            
-            for (const trade of allTrades) {
-                const userId = trade.userId;
-                if (!usersMap.has(userId)) {
-                    usersMap.set(userId, {
-                        userId: userId,
-                        username: trade.username || userId,
-                        totalProfit: 0,
-                        tradesCount: 0
-                    });
-                }
-                const user = usersMap.get(userId);
-                user.totalProfit += (trade.profit || 0);
-                user.tradesCount++;
-            }
-            
-            const usersList = Array.from(usersMap.values()).sort((a,b) => b.totalProfit - a.totalProfit);
-            
-            const select = document.getElementById('adminUserSelect');
-            select.innerHTML = '<option value="">-- Выберите пользователя --</option>' + 
-                usersList.map(u => `<option value="${u.userId}">${u.username} (${u.tradesCount} сделок, ${u.totalProfit >= 0 ? '+' : ''}${u.totalProfit.toFixed(2)} ₽)</option>`).join('');
-            
-            select.onchange = () => showUserTrades(select.value, allTrades);
-        }
-        
-        async function showUserTrades(userId, allTrades) {
-            if (!userId) return;
-            
-            const userTrades = allTrades.filter(t => t.userId === userId);
-            const totalProfit = userTrades.reduce((s, t) => s + (t.profit || 0), 0);
-            const winTrades = userTrades.filter(t => (t.profit || 0) > 0).length;
-            const lossTrades = userTrades.filter(t => (t.profit || 0) < 0).length;
-            
-            const statsDiv = document.getElementById('adminUserStats');
-            statsDiv.innerHTML = `
-                <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px;">
-                    <div><span style="color:#94A3B8;">📊 Всего сделок</span><br><strong>${userTrades.length}</strong></div>
-                    <div><span style="color:#94A3B8;">✅ Выигрышных</span><br><strong style="color:#34D399;">${winTrades}</strong></div>
-                    <div><span style="color:#94A3B8;">❌ Проигрышных</span><br><strong style="color:#F87171;">${lossTrades}</strong></div>
-                    <div><span style="color:#94A3B8;">💰 Общая прибыль</span><br><strong style="color:${totalProfit >= 0 ? '#34D399' : '#F87171'}">${totalProfit >= 0 ? '+' : ''}${totalProfit.toFixed(2)} ₽</strong></div>
-                    <div><span style="color:#94A3B8;">📈 Процент побед</span><br><strong>${userTrades.length ? ((winTrades/userTrades.length)*100).toFixed(1) : 0}%</strong></div>
-                </div>
-            `;
-            
-            const tradesDiv = document.getElementById('adminUserTrades');
-            tradesDiv.innerHTML = userTrades.sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt)).map(t => `
-                <div class="trade-item" style="border-left-color: ${(t.profit || 0) >= 0 ? '#34D399' : '#F87171'}">
-                    <div style="display:flex; justify-content:space-between; flex-wrap:wrap;">
-                        <strong>📅 ${t.date} ${t.time || ''}</strong>
-                        <span>${t.instrument} | ${t.direction}</span>
-                    </div>
-                    <div style="margin-top:8px;">💰 Сумма: ${t.amount} ₽ → Результат: <span class="${(t.profit || 0) >= 0 ? 'profit' : 'loss'}">${(t.profit || 0) >= 0 ? '+' : ''}${(t.profit || 0).toFixed(2)} ₽</span></div>
-                    ${t.comment ? `<div style="margin-top:4px;">📝 ${t.comment}</div>` : ''}
-                </div>
-            `).join('');
-            
-            if(userTrades.length === 0) tradesDiv.innerHTML = '<div style="padding:40px; text-align:center;">📭 Нет сделок</div>';
-        }
-        
-        // ==================== ЛОКАЛЬНЫЕ СДЕЛКИ ====================
-        function loadLocalData() {
-            const saved = localStorage.getItem(`trades_${currentUserId || 'guest'}`);
-            guestTrades = saved ? JSON.parse(saved) : [];
-        }
-        
-        function saveLocalData() {
-            localStorage.setItem(`trades_${currentUserId || 'guest'}`, JSON.stringify(guestTrades));
-        }
-        
-        function addLocalTrade(trade) {
-            guestTrades.push(trade);
-            saveLocalData();
-            refreshAll();
-        }
-        
-        function deleteLocalTrade(id) {
-            guestTrades = guestTrades.filter(t => t.id !== id);
-            saveLocalData();
-            refreshAll();
-        }
-        
-        // ==================== АДМИНСКИЕ СДЕЛКИ ====================
-        async function loadAdminTrades() {
-            try {
-                const res = await fetch(MOCKAPI_URL);
-                if(res.ok) adminTrades = await res.json();
-                else adminTrades = JSON.parse(localStorage.getItem('admin_trades_backup') || '[]');
-            } catch(e) { adminTrades = JSON.parse(localStorage.getItem('admin_trades_backup') || '[]'); }
-            renderCalendar();
-            updateMonthStats();
-            updateRating();
-        }
-        
-        async function saveAdminTrade(trade) {
-            if(!isAdmin) return;
-            try {
-                await fetch(MOCKAPI_URL, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(trade)
-                });
-            } catch(e) {}
-            adminTrades.push(trade);
-            localStorage.setItem('admin_trades_backup', JSON.stringify(adminTrades));
-            refreshAll();
-        }
-        
-        // ==================== КАЛЕНДАРЬ ====================
-        function renderCalendar() {
-            const firstDay = new Date(currentYear, currentMonth, 1);
-            let startOffset = firstDay.getDay() === 0 ? 6 : firstDay.getDay() - 1;
-            const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
-            const monthNames = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
-            
-            let html = `<div style="font-size:18px; font-weight:600; margin-bottom:16px;">${monthNames[currentMonth]} ${currentYear}</div>
-                <div class="calendar-grid"><div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div>`;
-            for(let i=0; i<startOffset; i++) html += '<div></div>';
-            
-            for(let day=1; day<=daysInMonth; day++) {
-                const dateStr = `${currentYear}-${String(currentMonth+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
-                let colorClass = '';
-                if(adminTrades.some(t => t.date === dateStr)) colorClass = 'admin-day';
-                else if(guestTrades.some(t => t.date === dateStr)) {
-                    const profit = guestTrades.filter(t => t.date === dateStr).reduce((s,t) => s + (t.profit||0), 0);
-                    colorClass = profit >= 0 ? 'profit-day' : 'loss-day';
-                }
-                html += `<div class="calendar-day ${colorClass}" data-date="${dateStr}">${day}</div>`;
-            }
-            html += '</div>';
-            document.getElementById('calendarContainer').innerHTML = html;
-            
-            document.querySelectorAll('.calendar-day').forEach(el => {
-                el.onclick = () => {
-                    if(selectedDayElement) selectedDayElement.classList.remove('selected-day');
-                    el.classList.add('selected-day');
-                    selectedDayElement = el;
-                    selectedDateForAdd = el.getAttribute('data-date');
-                    showTradesForDate(selectedDateForAdd);
-                };
+        registerUser();
+    }
+}
+
+async function registerUser() {
+    if(!currentUserId) return;
+    try {
+        const check = await fetch(`${USERS_API_URL}?chatId=${currentUserId}`);
+        const existing = await check.json();
+        if(existing.length === 0) {
+            await fetch(USERS_API_URL, {
+                method: 'POST',
+                headers: {'Content-Type':'application/json'},
+                body: JSON.stringify({chatId:currentUserId, username:currentUserData?.first_name||'Аноним', firstVisit:new Date().toISOString()})
             });
         }
-        
-        function updateMonthStats() {
-            const monthStr = `${currentYear}-${String(currentMonth+1).padStart(2,'0')}`;
-            const publicProfit = adminTrades.filter(t => t.date?.startsWith(monthStr)).reduce((s,t) => s + (t.profit||0), 0);
-            const privateProfit = guestTrades.filter(t => t.date?.startsWith(monthStr)).reduce((s,t) => s + (t.profit||0), 0);
-            document.getElementById('publicMonthProfit').innerHTML = `${publicProfit >= 0 ? '+' : ''}${publicProfit.toFixed(2)} ₽`;
-            document.getElementById('privateMonthProfit').innerHTML = `${privateProfit >= 0 ? '+' : ''}${privateProfit.toFixed(2)} ₽`;
-        }
-        
-        function showTradesForDate(dateStr) {
-            const panel = document.getElementById('tradesPanel');
-            const dayAdmin = adminTrades.filter(t => t.date === dateStr);
-            const dayGuest = guestTrades.filter(t => t.date === dateStr);
-            
-            let html = `<h3 style="margin-bottom:16px;">📅 ${dateStr}</h3>`;
-            
-            if(dayAdmin.length > 0) {
-                const adminStat = { total: dayAdmin.reduce((s,t) => s + (t.profit||0),0), win: dayAdmin.filter(t=>t.profit>0).length, loss: dayAdmin.filter(t=>t.profit<0).length };
-                html += `<div class="daily-summary"><div>👑 Итог Ильи</div><div class="total-profit ${adminStat.total >=0 ? 'positive' : 'negative'}">${adminStat.total >=0 ? '+' : ''}${adminStat.total.toFixed(2)} ₽</div><div>✅ ${adminStat.win} / ❌ ${adminStat.loss}</div></div>`;
-                html += dayAdmin.map(t => `<div class="trade-item admin-trade"><strong>${t.time}</strong> ${t.instrument} | ${t.direction}<br>💰 ${t.amount} ₽ → <span class="${t.profit>=0?'profit':'loss'}">${t.profit>=0?'+':''}${t.profit.toFixed(2)} ₽</span>${t.comment ? `<br>📝 ${t.comment}` : ''}${isAdmin ? `<br><button class="danger" onclick="deleteAdminTrade(${t.id})" style="margin-top:8px; padding:6px 12px;">🗑️</button>` : ''}</div>`).join('');
-            }
-            
-            if(dayGuest.length > 0) {
-                const guestStat = { total: dayGuest.reduce((s,t) => s + (t.profit||0),0), win: dayGuest.filter(t=>t.profit>0).length, loss: dayGuest.filter(t=>t.profit<0).length };
-                html += `<div class="daily-summary"><div>📋 Мой итог</div><div class="total-profit ${guestStat.total >=0 ? 'positive' : 'negative'}">${guestStat.total >=0 ? '+' : ''}${guestStat.total.toFixed(2)} ₽</div><div>✅ ${guestStat.win} / ❌ ${guestStat.loss}</div></div>`;
-                html += dayGuest.map(t => `<div class="trade-item"><strong>${t.time}</strong> ${t.instrument} | ${t.direction}<br>💰 ${t.amount} ₽ → <span class="${t.profit>=0?'profit':'loss'}">${t.profit>=0?'+':''}${t.profit.toFixed(2)} ₽</span>${t.comment ? `<br>📝 ${t.comment}` : ''}<br><button class="danger" onclick="deleteLocalTrade(${t.id})" style="margin-top:8px; padding:6px 12px;">🗑️</button></div>`).join('');
-            }
-            
-            if(dayAdmin.length === 0 && dayGuest.length === 0) html += `<div style="padding:40px; text-align:center;">📭 Нет сделок</div>`;
-            
-            html += `<hr style="margin:16px 0;"><button onclick="openAddTradeModal('${dateStr}')" class="secondary">➕ Добавить сделку</button>${isAdmin ? `<button onclick="openAddTradeModal('${dateStr}', true)" class="purple" style="margin-left:12px;">👑 Общая сделка</button>` : ''}`;
-            panel.innerHTML = html;
-        }
-        
-        function getCurrentTime() { return new Date().toLocaleTimeString().slice(0,5); }
-        
-        function openAddTradeModal(dateStr, isGlobal = false) {
-            selectedDateForAdd = dateStr;
-            const formDiv = document.getElementById('addTradeForm');
-            formDiv.innerHTML = `
-                <h3>${isGlobal ? '👑 Общая сделка' : '➕ Моя сделка'} на ${dateStr}</h3>
-                <input type="time" id="tradeTime" value="${getCurrentTime()}" style="margin-bottom:12px;">
-                <input type="text" id="pairSearch" placeholder="🔍 Поиск пары..." style="margin-bottom:12px;">
-                <div id="pairList" class="pair-list" style="margin-bottom:12px;"></div>
-                <div class="direction-buttons" style="display:flex; gap:12px; margin-bottom:12px;">
-                    <button id="longBtn" style="flex:1; background:#10B981;">📈 LONG</button>
-                    <button id="shortBtn" style="flex:1; background:#F87171;">📉 SHORT</button>
-                </div>
-                <input type="number" id="tradeAmount" placeholder="Сумма (₽)" value="1000" style="margin-bottom:12px;">
-                <div style="display:flex; gap:12px; margin-bottom:12px;">
-                    <button id="profitTypeBtn" style="flex:1; background:#10B981;">✅ Прибыль</button>
-                    <button id="lossTypeBtn" style="flex:1; background:#F87171;">❌ Убыток</button>
-                </div>
-                <div id="profitFields" style="display:none;">
-                    <input type="number" id="profitPercent" placeholder="Процент (20-92)" value="92" style="margin-bottom:12px;">
-                </div>
-                <textarea id="tradeComment" placeholder="Комментарий" style="margin-bottom:12px;"></textarea>
-                <button id="submitTradeBtn" class="primary" style="width:100%;">✅ Добавить</button>
-                <button onclick="document.getElementById('addTradeModal').style.display='none'" class="secondary" style="margin-top:12px; width:100%;">Отмена</button>
-            `;
-            
-            let selectedPair = null;
-            let direction = 'LONG';
-            let isProfit = true;
-            
-            const buildPairList = () => {
-                const search = document.getElementById('pairSearch').value.toLowerCase();
-                const filtered = CURRENCY_PAIRS.filter(p => p.toLowerCase().includes(search));
-                document.getElementById('pairList').innerHTML = filtered.map(p => `<div class="pair-item" data-pair="${p}">🌍 ${p}</div>`).join('');
-                document.querySelectorAll('.pair-item').forEach(el => {
-                    el.onclick = () => {
-                        selectedPair = el.getAttribute('data-pair');
-                        document.querySelectorAll('.pair-item').forEach(i => i.style.background = '');
-                        el.style.background = 'rgba(34,211,238,0.2)';
-                    };
-                });
-            };
-            document.getElementById('pairSearch').oninput = buildPairList;
-            buildPairList();
-            
-            document.getElementById('longBtn').onclick = () => { direction = 'LONG'; document.getElementById('longBtn').style.boxShadow = '0 0 0 2px white'; document.getElementById('shortBtn').style.boxShadow = 'none'; };
-            document.getElementById('shortBtn').onclick = () => { direction = 'SHORT'; document.getElementById('shortBtn').style.boxShadow = '0 0 0 2px white'; document.getElementById('longBtn').style.boxShadow = 'none'; };
-            document.getElementById('profitTypeBtn').onclick = () => { isProfit = true; document.getElementById('profitFields').style.display = 'block'; document.getElementById('profitTypeBtn').style.boxShadow = '0 0 0 2px white'; document.getElementById('lossTypeBtn').style.boxShadow = 'none'; };
-            document.getElementById('lossTypeBtn').onclick = () => { isProfit = false; document.getElementById('profitFields').style.display = 'none'; document.getElementById('lossTypeBtn').style.boxShadow = '0 0 0 2px white'; document.getElementById('profitTypeBtn').style.boxShadow = 'none'; };
-            
-            document.getElementById('submitTradeBtn').onclick = async () => {
-                if(!selectedPair) { alert('Выберите валютную пару'); return; }
-                const amount = parseFloat(document.getElementById('tradeAmount').value) || 0;
-                let profit = 0;
-                if(isProfit) {
-                    const percent = Math.min(Math.max(parseFloat(document.getElementById('profitPercent').value) || 92, 20), 92);
-                    profit = amount * percent / 100;
-                } else {
-                    profit = -amount;
-                }
-                const trade = {
-                    id: Date.now(),
-                    date: dateStr,
-                    time: document.getElementById('tradeTime').value,
-                    instrument: selectedPair,
-                    direction: direction,
-                    amount: amount,
-                    profit: profit,
-                    comment: document.getElementById('tradeComment').value,
-                    isLoss: !isProfit
-                };
-                
-                if(isGlobal && isAdmin) {
-                    await saveAdminTrade(trade);
-                } else {
-                    await saveTradeToCloud(trade, true);
-                    addLocalTrade(trade);
-                }
-                document.getElementById('addTradeModal').style.display = 'none';
-                refreshAll();
-            };
-            document.getElementById('addTradeModal').style.display = 'flex';
-        }
-        
-        window.deleteLocalTrade = deleteLocalTrade;
-        window.deleteAdminTrade = async (id) => {
-            if(!isAdmin) return;
-            try { await fetch(`${MOCKAPI_URL}/${id}`, { method: 'DELETE' }); } catch(e) {}
-            adminTrades = adminTrades.filter(t => t.id != id);
-            localStorage.setItem('admin_trades_backup', JSON.stringify(adminTrades));
-            refreshAll();
-        };
-        
-        function refreshAll() {
-            renderCalendar();
-            updateMonthStats();
-            updateRating();
-            if(selectedDateForAdd) showTradesForDate(selectedDateForAdd);
-        }
-        
-        // ==================== ИНИЦИАЛИЗАЦИЯ ====================
-        function populateMonths() {
-            const months = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
-            const monthSelect = document.getElementById('monthSelect');
-            months.forEach((m, i) => { const opt = document.createElement('option'); opt.value = i; opt.textContent = m; if(i === currentMonth) opt.selected = true; monthSelect.appendChild(opt); });
-            const yearSelect = document.getElementById('yearSelect');
-            for(let y = 2024; y <= 2027; y++) { const opt = document.createElement('option'); opt.value = y; opt.textContent = y; if(y === currentYear) opt.selected = true; yearSelect.appendChild(opt); }
-            document.getElementById('refreshCalendarBtn').onclick = () => {
-                currentYear = parseInt(yearSelect.value);
-                currentMonth = parseInt(monthSelect.value);
-                refreshAll();
-            };
-        }
-        
-        document.querySelectorAll('.tab-btn').forEach(btn => {
-            btn.onclick = () => {
-                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-                btn.classList.add('active');
-                document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
-                if(btn.dataset.tab === 'admin' && isAdmin) { loadAdminPanel(); }
-                if(btn.dataset.tab === 'rating') { updateRating(); }
-            };
+    } catch(e) {}
+}
+
+// Сохранение в облако
+async function saveTradeToCloud(trade) {
+    try {
+        await fetch(ALL_TRADES_URL, {
+            method: 'POST',
+            headers: {'Content-Type':'application/json'},
+            body: JSON.stringify({
+                userId: currentUserId || 'anonymous',
+                username: currentUserData?.first_name || 'Аноним',
+                date: trade.date,
+                time: trade.time,
+                instrument: trade.instrument,
+                direction: trade.direction,
+                amount: trade.amount,
+                profit: trade.profit,
+                comment: trade.comment || '',
+                isLoss: trade.isLoss || false,
+                createdAt: new Date().toISOString()
+            })
         });
-        
-        document.getElementById('themeToggle').onclick = () => {
-            const isDark = document.body.style.background !== '#F1F5F9';
-            document.body.style.background = isDark ? '#F1F5F9' : '#0A0F1C';
-            document.body.style.color = isDark ? '#0F172A' : '#E2E8F0';
-            document.getElementById('themeToggle').textContent = isDark ? '🌙' : '☀️';
-        };
-        
-        populateMonths();
-        loadLocalData();
-        loadAdminTrades();
-        
-        debugLog('✅ Приложение запущено v3.0.0');
-    </script>
+    } catch(e) {}
+}
+
+// Загрузка всех сделок для рейтинга
+async function loadAllTrades() {
+    try {
+        const res = await fetch(ALL_TRADES_URL);
+        return res.ok ? await res.json() : [];
+    } catch(e) { return []; }
+}
+
+// Рейтинг
+async function updateRating() {
+    const allTrades = await loadAllTrades();
+    const adminProfit = adminTrades.filter(t => t.date?.startsWith(currentMonthStr)).reduce((s,t)=>s+(t.profit||0),0);
+    document.getElementById('adminMonthlyProfit').innerHTML = `${adminProfit>=0?'+':''}${adminProfit.toFixed(2)} ₽`;
+    
+    const userProfit = new Map();
+    for(const t of allTrades) {
+        if(!t.date?.startsWith(currentMonthStr)) continue;
+        if(ADMIN_IDS.includes(Number(t.userId))) continue;
+        const id = t.userId;
+        userProfit.set(id, {profit: (userProfit.get(id)?.profit||0)+(t.profit||0), username: t.username || id.slice(-6)});
+    }
+    const sorted = Array.from(userProfit.entries()).map(([id,data])=>({id, username:data.username, profit:data.profit})).sort((a,b)=>b.profit-a.profit).slice(0,10);
+    const container = document.getElementById('ratingContainer');
+    if(sorted.length===0) { container.innerHTML = '<div style="text-align:center;padding:40px;">📭 Нет участников</div>'; return; }
+    container.innerHTML = `<table class="rating-table"><thead><tr><th>#</th><th>Участник</th><th>Прибыль</th></tr></thead><tbody>${
+        sorted.map((u,i)=>`<tr class="${i===0?'rank-1':''}"><td>${i+1}</td><td>👤 ${u.username}</td><td style="color:${u.profit>=0?'#34D399':'#F87171'}">${u.profit>=0?'+':''}${u.profit.toFixed(2)} ₽</td></tr>`).join('')
+    }</tbody></table>`;
+}
+
+// Админ-панель
+async function loadAdminPanel() {
+    if(!isAdmin) return;
+    const allTrades = await loadAllTrades();
+    const usersMap = new Map();
+    for(const t of allTrades) {
+        const id = t.userId;
+        if(!usersMap.has(id)) usersMap.set(id, {userId:id, username:t.username||id, totalProfit:0, tradesCount:0});
+        const u = usersMap.get(id);
+        u.totalProfit += t.profit||0;
+        u.tradesCount++;
+    }
+    const select = document.getElementById('adminUserSelect');
+    select.innerHTML = '<option value="">-- Выберите пользователя --</option>' + 
+        Array.from(usersMap.values()).sort((a,b)=>b.totalProfit-a.totalProfit).map(u=>`<option value="${u.userId}">${u.username} (${u.tradesCount} сделок, ${u.totalProfit>=0?'+':''}${u.totalProfit.toFixed(2)} ₽)</option>`).join('');
+    select.onchange = () => showUserTrades(select.value, allTrades);
+}
+
+async function showUserTrades(userId, allTrades) {
+    if(!userId) return;
+    const trades = allTrades.filter(t=>t.userId===userId);
+    const total = trades.reduce((s,t)=>s+(t.profit||0),0);
+    const wins = trades.filter(t=>(t.profit||0)>0).length;
+    const losses = trades.filter(t=>(t.profit||0)<0).length;
+    document.getElementById('adminUserStats').innerHTML = `
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;">
+            <div>📊 Всего: ${trades.length}</div>
+            <div>✅ Выигрышей: ${wins}</div>
+            <div>❌ Проигрышей: ${losses}</div>
+            <div>💰 Общая прибыль: <span style="color:${total>=0?'#34D399':'#F87171'}">${total>=0?'+':''}${total.toFixed(2)} ₽</span></div>
+        </div>
+    `;
+    document.getElementById('adminUserTrades').innerHTML = trades.sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt)).map(t=>`
+        <div class="trade-item" style="border-left-color:${(t.profit||0)>=0?'#34D399':'#F87171'}">
+            <strong>📅 ${t.date} ${t.time||''}</strong> ${t.instrument} | ${t.direction}<br>
+            💰 ${t.amount} ₽ → <span class="${(t.profit||0)>=0?'profit':'loss'}">${(t.profit||0)>=0?'+':''}${(t.profit||0).toFixed(2)} ₽</span>
+            ${t.comment ? `<br>📝 ${t.comment}` : ''}
+        </div>
+    `).join('');
+    if(trades.length===0) document.getElementById('adminUserTrades').innerHTML = '<div style="padding:40px;text-align:center;">📭 Нет сделок</div>';
+}
+
+// Локальные сделки
+function loadLocalData() {
+    const saved = localStorage.getItem(`trades_${currentUserId||'guest'}`);
+    guestTrades = saved ? JSON.parse(saved) : [];
+}
+function saveLocalData() { localStorage.setItem(`trades_${currentUserId||'guest'}`, JSON.stringify(guestTrades)); }
+function addLocalTrade(trade) { guestTrades.push(trade); saveLocalData(); refreshAll(); }
+function deleteLocalTrade(id) { guestTrades = guestTrades.filter(t=>t.id!==id); saveLocalData(); refreshAll(); }
+
+// Админские сделки
+async function loadAdminTrades() {
+    try {
+        const res = await fetch(MOCKAPI_URL);
+        if(res.ok) adminTrades = await res.json();
+        else adminTrades = JSON.parse(localStorage.getItem('admin_trades_backup')||'[]');
+    } catch(e) { adminTrades = JSON.parse(localStorage.getItem('admin_trades_backup')||'[]'); }
+    renderCalendar();
+    updateMonthStats();
+    updateRating();
+}
+async function saveAdminTrade(trade) {
+    if(!isAdmin) return;
+    try { await fetch(MOCKAPI_URL, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(trade)}); } catch(e) {}
+    adminTrades.push(trade);
+    localStorage.setItem('admin_trades_backup', JSON.stringify(adminTrades));
+    refreshAll();
+}
+window.deleteAdminTrade = async (id) => {
+    if(!isAdmin) return;
+    try { await fetch(`${MOCKAPI_URL}/${id}`, {method:'DELETE'}); } catch(e) {}
+    adminTrades = adminTrades.filter(t=>t.id!=id);
+    localStorage.setItem('admin_trades_backup', JSON.stringify(adminTrades));
+    refreshAll();
+};
+
+// Календарь
+function renderCalendar() {
+    const firstDay = new Date(currentYear, currentMonth, 1);
+    let startOffset = firstDay.getDay()===0 ? 6 : firstDay.getDay()-1;
+    const daysInMonth = new Date(currentYear, currentMonth+1, 0).getDate();
+    const monthNames = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+    let html = `<div style="font-size:18px;font-weight:600;margin-bottom:16px;">${monthNames[currentMonth]} ${currentYear}</div><div class="calendar-grid">`;
+    for(let i=0;i<startOffset;i++) html += '<div></div>';
+    for(let d=1; d<=daysInMonth; d++) {
+        const dateStr = `${currentYear}-${String(currentMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+        let cls = '';
+        if(adminTrades.some(t=>t.date===dateStr)) cls = 'admin-day';
+        else if(guestTrades.some(t=>t.date===dateStr)) {
+            const profit = guestTrades.filter(t=>t.date===dateStr).reduce((s,t)=>s+(t.profit||0),0);
+            cls = profit>=0 ? 'profit-day' : 'loss-day';
+        }
+        html += `<div class="calendar-day ${cls}" data-date="${dateStr}">${d}</div>`;
+    }
+    html += '</div>';
+    document.getElementById('calendarContainer').innerHTML = html;
+    document.querySelectorAll('.calendar-day').forEach(el=>{el.onclick=()=>{selectedDateForAdd=el.dataset.date; showTradesForDate(selectedDateForAdd);};});
+}
+function updateMonthStats() {
+    const monthStr = `${currentYear}-${String(currentMonth+1).padStart(2,'0')}`;
+    document.getElementById('publicMonthProfit').innerHTML = `${(adminTrades.filter(t=>t.date?.startsWith(monthStr)).reduce((s,t)=>s+(t.profit||0),0)).toFixed(2)} ₽`;
+    document.getElementById('privateMonthProfit').innerHTML = `${(guestTrades.filter(t=>t.date?.startsWith(monthStr)).reduce((s,t)=>s+(t.profit||0),0)).toFixed(2)} ₽`;
+}
+function showTradesForDate(dateStr) {
+    const panel = document.getElementById('tradesPanel');
+    const dayAdmin = adminTrades.filter(t=>t.date===dateStr);
+    const dayGuest = guestTrades.filter(t=>t.date===dateStr);
+    let html = `<h3 style="margin-bottom:16px;">📅 ${dateStr}</h3>`;
+    if(dayAdmin.length) {
+        const total = dayAdmin.reduce((s,t)=>s+(t.profit||0),0);
+        html += `<div class="daily-summary"><div>👑 Итог Ильи</div><div style="font-size:24px;font-weight:700;color:${total>=0?'#34D399':'#F87171'}">${total>=0?'+':''}${total.toFixed(2)} ₽</div></div>`;
+        html += dayAdmin.map(t=>`<div class="trade-item admin-trade"><strong>${t.time}</strong> ${t.instrument} | ${t.direction}<br>💰 ${t.amount} ₽ → <span class="${t.profit>=0?'profit':'loss'}">${t.profit>=0?'+':''}${t.profit.toFixed(2)} ₽</span>${t.comment?`<br>📝 ${t.comment}`:''}${isAdmin?`<br><button class="danger" onclick="deleteAdminTrade(${t.id})" style="margin-top:8px;padding:6px 12px;">🗑️</button>`:''}</div>`).join('');
+    }
+    if(dayGuest.length) {
+        const total = dayGuest.reduce((s,t)=>s+(t.profit||0),0);
+        html += `<div class="daily-summary"><div>📋 Мой итог</div><div style="font-size:24px;font-weight:700;color:${total>=0?'#34D399':'#F87171'}">${total>=0?'+':''}${total.toFixed(2)} ₽</div></div>`;
+        html += dayGuest.map(t=>`<div class="trade-item"><strong>${t.time}</strong> ${t.instrument} | ${t.direction}<br>💰 ${t.amount} ₽ → <span class="${t.profit>=0?'profit':'loss'}">${t.profit>=0?'+':''}${t.profit.toFixed(2)} ₽</span>${t.comment?`<br>📝 ${t.comment}`:''}<br><button class="danger" onclick="deleteLocalTrade(${t.id})" style="margin-top:8px;padding:6px 12px;">🗑️</button></div>`).join('');
+    }
+    if(dayAdmin.length===0 && dayGuest.length===0) html += `<div style="padding:40px;text-align:center;">📭 Нет сделок</div>`;
+    html += `<hr style="margin:16px 0;"><button onclick="openAddTradeModal('${dateStr}')" class="secondary">➕ Добавить сделку</button>${isAdmin?`<button onclick="openAddTradeModal('${dateStr}',true)" class="purple" style="margin-left:12px;">👑 Общая сделка</button>`:''}`;
+    panel.innerHTML = html;
+}
+function getCurrentTime() { return new Date().toLocaleTimeString().slice(0,5); }
+function openAddTradeModal(dateStr, isGlobal=false) {
+    selectedDateForAdd = dateStr;
+    const form = document.getElementById('addTradeForm');
+    form.innerHTML = `<h3>${isGlobal?'👑 Общая сделка':'➕ Моя сделка'} на ${dateStr}</h3>
+        <input type="time" id="tradeTime" value="${getCurrentTime()}" style="margin-bottom:12px;width:100%;">
+        <input type="text" id="pairSearch" placeholder="🔍 Поиск пары..." style="margin-bottom:12px;width:100%;">
+        <div id="pairList" class="pair-list" style="margin-bottom:12px;"></div>
+        <div style="display:flex;gap:12px;margin-bottom:12px;">
+            <button id="longBtn" style="flex:1;background:#10B981;">📈 LONG</button>
+            <button id="shortBtn" style="flex:1;background:#F87171;">📉 SHORT</button>
+        </div>
+        <input type="number" id="tradeAmount" placeholder="Сумма (₽)" value="1000" style="margin-bottom:12px;width:100%;">
+        <div style="display:flex;gap:12px;margin-bottom:12px;">
+            <button id="profitTypeBtn" style="flex:1;background:#10B981;">✅ Прибыль</button>
+            <button id="lossTypeBtn" style="flex:1;background:#F87171;">❌ Убыток</button>
+        </div>
+        <div id="profitFields" style="display:none;">
+            <input type="number" id="profitPercent" placeholder="Процент (20-92)" value="92" style="margin-bottom:12px;width:100%;">
+        </div>
+        <textarea id="tradeComment" placeholder="Комментарий" style="margin-bottom:12px;width:100%;"></textarea>
+        <button id="submitTradeBtn" class="primary" style="width:100%;">✅ Добавить</button>
+        <button onclick="document.getElementById('addTradeModal').style.display='none'" class="secondary" style="margin-top:12px;width:100%;">Отмена</button>`;
+    
+    let selectedPair = null, direction = 'LONG', isProfit = true;
+    const buildList = () => {
+        const search = document.getElementById('pairSearch').value.toLowerCase();
+        const filtered = CURRENCY_PAIRS.filter(p=>p.toLowerCase().includes(search));
+        document.getElementById('pairList').innerHTML = filtered.map(p=>`<div class="pair-item" data-pair="${p}">🌍 ${p}</div>`).join('');
+        document.querySelectorAll('.pair-item').forEach(el=>{el.onclick=()=>{selectedPair=el.dataset.pair; document.querySelectorAll('.pair-item').forEach(i=>i.style.background=''); el.style.background='rgba(34,211,238,0.2)';};});
+    };
+    document.getElementById('pairSearch').oninput = buildList;
+    buildList();
+    document.getElementById('longBtn').onclick = () => { direction='LONG'; document.getElementById('longBtn').style.boxShadow='0 0 0 2px white'; document.getElementById('shortBtn').style.boxShadow='none'; };
+    document.getElementById('shortBtn').onclick = () => { direction='SHORT'; document.getElementById('shortBtn').style.boxShadow='0 0 0 2px white'; document.getElementById('longBtn').style.boxShadow='none'; };
+    document.getElementById('profitTypeBtn').onclick = () => { isProfit=true; document.getElementById('profitFields').style.display='block'; document.getElementById('profitTypeBtn').style.boxShadow='0 0 0 2px white'; document.getElementById('lossTypeBtn').style.boxShadow='none'; };
+    document.getElementById('lossTypeBtn').onclick = () => { isProfit=false; document.getElementById('profitFields').style.display='none'; document.getElementById('lossTypeBtn').style.boxShadow='0 0 0 2px white'; document.getElementById('profitTypeBtn').style.boxShadow='none'; };
+    document.getElementById('submitTradeBtn').onclick = async () => {
+        if(!selectedPair) { alert('Выберите валютную пару'); return; }
+        const amount = parseFloat(document.getElementById('tradeAmount').value)||0;
+        let profit = 0;
+        if(isProfit) {
+            const percent = Math.min(Math.max(parseFloat(document.getElementById('profitPercent').value)||92,20),92);
+            profit = amount * percent / 100;
+        } else profit = -amount;
+        const trade = { id:Date.now(), date:dateStr, time:document.getElementById('tradeTime').value, instrument:selectedPair, direction, amount, profit, comment:document.getElementById('tradeComment').value, isLoss:!isProfit };
+        if(isGlobal && isAdmin) await saveAdminTrade(trade);
+        else { await saveTradeToCloud(trade); addLocalTrade(trade); }
+        document.getElementById('addTradeModal').style.display = 'none';
+        refreshAll();
+    };
+    document.getElementById('addTradeModal').style.display = 'flex';
+}
+function refreshAll() { renderCalendar(); updateMonthStats(); updateRating(); if(selectedDateForAdd) showTradesForDate(selectedDateForAdd); }
+
+// Инициализация
+function init() {
+    const months = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+    const monthSelect = document.getElementById('monthSelect');
+    months.forEach((m,i)=>{const opt=document.createElement('option');opt.value=i;opt.textContent=m;if(i===currentMonth)opt.selected=true;monthSelect.appendChild(opt);});
+    const yearSelect = document.getElementById('yearSelect');
+    for(let y=2024;y<=2027;y++){const opt=document.createElement('option');opt.value=y;opt.textContent=y;if(y===currentYear)opt.selected=true;yearSelect.appendChild(opt);}
+    document.getElementById('refreshCalendarBtn').onclick = () => { currentYear=parseInt(yearSelect.value); currentMonth=parseInt(monthSelect.value); refreshAll(); };
+    document.querySelectorAll('.tab-btn').forEach(btn=>{btn.onclick=()=>{
+        document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
+        if(btn.dataset.tab==='admin' && isAdmin) loadAdminPanel();
+        if(btn.dataset.tab==='rating') updateRating();
+    };});
+    document.getElementById('refreshAdminBtn')?.addEventListener('click',()=>loadAdminPanel());
+    loadLocalData();
+    loadAdminTrades();
+}
+init();
+</script>
 </body>
 </html>
